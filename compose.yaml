@@ -1,0 +1,20 @@
+services:
+  entrada:
+    build: ./entrada
+    ports:
+      - "8080:8080"            # unico puerto publicado al host
+    environment:
+      PROCESADOR_URL: http://procesador:5000   # nombre del servicio + puerto interno
+    depends_on:
+      procesador:
+        condition: service_healthy
+
+  procesador:
+    build: ./procesador
+    expose:
+      - "5000"                 # solo visible dentro de la red de Compose
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
